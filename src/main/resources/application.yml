@@ -10,6 +10,12 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
 
 server:
   port: 8081
