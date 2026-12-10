@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: ms-crud
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ventas
+    username: ventas
+    password: ${DB_PASSWORD:cambiar-en-local}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8081
