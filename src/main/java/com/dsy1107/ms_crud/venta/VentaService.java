@@ -1,0 +1,84 @@
+package com.dsy1107.ms_crud.venta;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import tools.jackson.databind.json.JsonMapper;
+
+@Service
+public class VentaService {
+
+    private final JdbcTemplate jdbc;
+    private final JsonMapper json;
+
+    public VentaService(JdbcTemplate jdbc, JsonMapper json) {
+        this.jdbc = jdbc;
+        this.json = json;
+    }
+
+    @Transactional
+    public Map<String, Object> crear(String customerId, VentaRequest req) {
+        UUID saleId = UUID.randomUUID();
+        UUID eventId = UUID.randomUUID();
+        Instant now = Instant.now();
+
+        jdbc.update("""
+            INSERT INTO sales (id, event_id, store_id, customer_id, status, event_time)
+            VALUES (?, ?, ?, ?, 'PENDING', ?)""",
+            saleId, eventId, req.storeId(), customerId,
+            OffsetDateTime.ofInstant(now, ZoneOffset.UTC));
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (VentaRequest.Item it : req.items()) {
+            BigDecimal price;
+            try {
+                price = jdbc.queryForObject(
+                    "SELECT price FROM products WHERE sku = ? AND active", BigDecimal.class, it.sku());
+            } catch (EmptyResultDataAccessException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "SKU inexistente: " + it.sku());
+            }
+            jdbc.update("INSERT INTO sale_items (sale_id, sku, quantity, unit_price) VALUES (?, ?, ?, ?)",
+                    saleId, it.sku(), it.quantity(), price);
+            items.add(Map.of("sku", it.sku(), "quantity", it.quantity(), "unitPrice", price));
+        }
+
+        Map<String, Object> evento = new LinkedHashMap<>();
+        evento.put("schemaVersion", 1);
+        evento.put("eventId", eventId.toString());
+        evento.put("correlationId", saleId.toString());
+        evento.put("eventTime", now.toString());
+        evento.put("storeId", req.storeId());
+        evento.put("customerId", customerId);
+        evento.put("items", items);
+
+        jdbc.update("""
+            INSERT INTO outbox_events (id, aggregate_id, topic, event_key, payload)
+            VALUES (?, ?, 'ventas-raw', ?, ?::jsonb)""",
+            UUID.randomUUID(), saleId, req.storeId(), json.writeValueAsString(evento));
+
+        return Map.of("id", saleId, "eventId", eventId, "status", "PENDING");
+    }
+
+    public Map<String, Object> obtener(UUID id) {
+        try {
+            return jdbc.queryForMap(
+                "SELECT id, status, total, reject_reason FROM sales WHERE id = ?", id);
+        } catch (EmptyResultDataAccessException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+}
