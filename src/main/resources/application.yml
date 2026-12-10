@@ -2,20 +2,24 @@ spring:
   application:
     name: ms-crud
   datasource:
-    url: jdbc:postgresql://localhost:5432/ventas
-    username: ventas
-    password: ${DB_PASSWORD:cambiar-en-local}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ventas}
+    username: ${DB_USERNAME:ventas}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
   flyway:
     enabled: true
   kafka:
-    bootstrap-servers: localhost:9092,localhost:9093
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
     producer:
       acks: all
       properties:
         enable.idempotence: true
 
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
+
+app:
+  kafka:
+    topic-ventas-raw: ${KAFKA_TOPIC_VENTAS_RAW:ventas-raw}

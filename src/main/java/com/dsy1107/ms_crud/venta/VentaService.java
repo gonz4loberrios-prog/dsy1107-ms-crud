@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,10 +25,13 @@ public class VentaService {
 
     private final JdbcTemplate jdbc;
     private final JsonMapper json;
+    private final String ventasRawTopic;
 
-    public VentaService(JdbcTemplate jdbc, JsonMapper json) {
+    public VentaService(JdbcTemplate jdbc, JsonMapper json,
+            @Value("${app.kafka.topic-ventas-raw}") String ventasRawTopic) {
         this.jdbc = jdbc;
         this.json = json;
+        this.ventasRawTopic = ventasRawTopic;
     }
 
     @Transactional
@@ -67,8 +71,8 @@ public class VentaService {
 
         jdbc.update("""
             INSERT INTO outbox_events (id, aggregate_id, topic, event_key, payload)
-            VALUES (?, ?, 'ventas-raw', ?, ?::jsonb)""",
-            UUID.randomUUID(), saleId, req.storeId(), json.writeValueAsString(evento));
+            VALUES (?, ?, ?, ?, ?::jsonb)""",
+            UUID.randomUUID(), saleId, ventasRawTopic, req.storeId(), json.writeValueAsString(evento));
 
         return Map.of("id", saleId, "eventId", eventId, "status", "PENDING");
     }
