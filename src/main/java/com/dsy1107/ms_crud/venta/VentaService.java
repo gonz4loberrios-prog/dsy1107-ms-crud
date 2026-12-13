@@ -85,4 +85,42 @@ public class VentaService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }
+
+    /**
+     * Listado para el panel, ordenado por la ultima actualizacion.
+     * Por defecto trae las ventas ya PROCESSED (las que cerraron el circuito).
+     */
+    public List<Map<String, Object>> listar(String status, int limit) {
+        String estado = estadoValido(status);
+        int tope = Math.min(Math.max(limit, 1), 200);
+
+        return jdbc.query("""
+            SELECT id, store_id, customer_id, status, total, reject_reason, event_time, updated_at
+              FROM sales
+             WHERE status = ?
+             ORDER BY updated_at DESC
+             LIMIT ?""",
+            (rs, fila) -> {
+                Map<String, Object> v = new LinkedHashMap<>();
+                v.put("id", rs.getObject("id", UUID.class));
+                v.put("storeId", rs.getString("store_id"));
+                v.put("customerId", rs.getString("customer_id"));
+                v.put("status", rs.getString("status"));
+                v.put("total", rs.getBigDecimal("total"));
+                v.put("rejectReason", rs.getString("reject_reason"));
+                v.put("eventTime", rs.getObject("event_time", OffsetDateTime.class));
+                v.put("updatedAt", rs.getObject("updated_at", OffsetDateTime.class));
+                return v;
+            },
+            estado, tope);
+    }
+
+    private static String estadoValido(String status) {
+        String estado = (status == null || status.isBlank()) ? "PROCESSED" : status.trim().toUpperCase();
+        if (!estado.equals("PENDING") && !estado.equals("PROCESSED") && !estado.equals("REJECTED")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "status invalido: use PENDING, PROCESSED o REJECTED");
+        }
+        return estado;
+    }
 }

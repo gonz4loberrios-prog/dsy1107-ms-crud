@@ -1,5 +1,6 @@
 package com.dsy1107.ms_crud.venta;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +25,13 @@ public class VentaController {
             @RequestHeader(value = "X-Customer-Id", defaultValue = "demo-user") String customerId,
             @Valid @RequestBody VentaRequest req) {
         return service.crear(customerId, req);
+    }
+
+    @GetMapping
+    public List<Map<String, Object>> listar(
+            @RequestParam(defaultValue = "PROCESSED") String status,
+            @RequestParam(defaultValue = "50") int limit) {
+        return service.listar(status, limit);
     }
 
     @GetMapping("/{id}")
