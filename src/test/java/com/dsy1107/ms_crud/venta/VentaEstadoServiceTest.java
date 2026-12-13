@@ -2,6 +2,7 @@ package com.dsy1107.ms_crud.venta;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -27,7 +28,9 @@ class VentaEstadoServiceTest {
 
         service.marcarProcesada(ID.toString(), new BigDecimal("54000.00"));
 
-        verify(jdbc).update(anyString(), eq(new BigDecimal("54000.00")), eq(ID));
+        verify(jdbc).update(
+                argThat(sql -> sql.contains("status = 'PENDING'") && sql.contains("processed_at = now()")),
+                eq(new BigDecimal("54000.00")), eq(ID));
     }
 
     @Test

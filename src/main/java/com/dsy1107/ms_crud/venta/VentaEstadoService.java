@@ -37,7 +37,8 @@ public class VentaEstadoService {
         }
         int filas = jdbc.update("""
             UPDATE sales
-               SET status = 'PROCESSED', total = ?, reject_reason = NULL, updated_at = now()
+               SET status = 'PROCESSED', total = ?, reject_reason = NULL,
+                   processed_at = now(), updated_at = now()
              WHERE id = ? AND status = 'PENDING'""",
                 total, id);
 

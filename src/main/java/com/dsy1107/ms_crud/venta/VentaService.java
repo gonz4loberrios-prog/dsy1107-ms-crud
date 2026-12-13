@@ -80,7 +80,7 @@ public class VentaService {
     public Map<String, Object> obtener(UUID id) {
         try {
             return jdbc.queryForMap(
-                "SELECT id, status, total, reject_reason FROM sales WHERE id = ?", id);
+                "SELECT id, status, total, reject_reason, processed_at FROM sales WHERE id = ?", id);
         } catch (EmptyResultDataAccessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -95,10 +95,11 @@ public class VentaService {
         int tope = Math.min(Math.max(limit, 1), 200);
 
         return jdbc.query("""
-            SELECT id, store_id, customer_id, status, total, reject_reason, event_time, updated_at
+            SELECT id, store_id, customer_id, status, total, reject_reason,
+                   event_time, processed_at, updated_at
               FROM sales
              WHERE status = ?
-             ORDER BY updated_at DESC
+             ORDER BY processed_at DESC NULLS LAST, updated_at DESC
              LIMIT ?""",
             (rs, fila) -> {
                 Map<String, Object> v = new LinkedHashMap<>();
@@ -109,6 +110,7 @@ public class VentaService {
                 v.put("total", rs.getBigDecimal("total"));
                 v.put("rejectReason", rs.getString("reject_reason"));
                 v.put("eventTime", rs.getObject("event_time", OffsetDateTime.class));
+                v.put("processedAt", rs.getObject("processed_at", OffsetDateTime.class));
                 v.put("updatedAt", rs.getObject("updated_at", OffsetDateTime.class));
                 return v;
             },

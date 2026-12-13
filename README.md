@@ -31,7 +31,7 @@ POST /ventas ──► sales (PENDING) + outbox ──► ventas-raw
 |---|---|---|
 | `POST` | `/ventas` | Crea la venta (`202 Accepted`). Cabecera opcional `X-Customer-Id`. |
 | `GET` | `/ventas/{id}` | Estado actual: `id`, `status`, `total`, `reject_reason`. |
-| `GET` | `/ventas?status=PROCESSED&limit=50` | Panel. `status`: `PENDING`, `PROCESSED` o `REJECTED` (por defecto `PROCESSED`); `limit` se acota a 1..200. |
+| `GET` | `/ventas?status=PROCESSED&limit=50` | Panel. `status`: `PENDING`, `PROCESSED` o `REJECTED` (por defecto `PROCESSED`); `limit` se acota a 1..200. Ordena por `processed_at DESC`. |
 
 ```powershell
 $body = '{"storeId":"Tienda-01","items":[{"sku":"SKU-100","quantity":2}]}'
