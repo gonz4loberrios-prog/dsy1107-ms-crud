@@ -16,6 +16,7 @@ spring:
       group-id: ms-crud
       auto-offset-reset: earliest
       enable-auto-commit: false
+      isolation-level: read_committed
     listener:
       ack-mode: record
     producer:

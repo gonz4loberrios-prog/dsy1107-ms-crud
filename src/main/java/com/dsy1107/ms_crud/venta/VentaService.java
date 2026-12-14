@@ -80,22 +80,17 @@ public class VentaService {
     public Map<String, Object> obtener(UUID id) {
         try {
             return jdbc.queryForMap(
-                "SELECT id, status, total, reject_reason, processed_at FROM sales WHERE id = ?", id);
+                "SELECT id, status, total, reject_reason, processed_at, customer_id FROM sales WHERE id = ?", id);
         } catch (EmptyResultDataAccessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }
 
-    /**
-     * Listado para el panel, ordenado por la ultima actualizacion.
-     * Por defecto trae las ventas ya PROCESSED (las que cerraron el circuito).
-     */
-    public List<Map<String, Object>> listarProcesadas() {
-        return jdbc.queryForList("""
-            SELECT id, store_id, customer_id, total, event_time, processed_at
-            FROM sales
-            WHERE status = 'PROCESSED'
-            ORDER BY processed_at DESC
-            LIMIT 100""");
+    public List<Map<String, Object>> listarProcesadas(String customerId) {
+        String sql = "SELECT id, store_id, customer_id, total, event_time, processed_at "
+                + "FROM sales WHERE status = 'PROCESSED'"
+                + (customerId != null ? " AND customer_id = ?" : "")
+                + " ORDER BY processed_at DESC LIMIT 100";
+        return customerId != null ? jdbc.queryForList(sql, customerId) : jdbc.queryForList(sql);
     }
 }

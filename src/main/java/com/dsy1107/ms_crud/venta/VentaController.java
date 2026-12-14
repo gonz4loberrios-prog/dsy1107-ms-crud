@@ -28,8 +28,8 @@ public class VentaController {
     }
 
     @GetMapping("/procesadas")
-    public List<Map<String, Object>> procesadas() {
-        return service.listarProcesadas();
+    public List<Map<String, Object>> procesadas(@RequestParam(required = false) String customerId) {
+        return service.listarProcesadas(customerId);
     }
 
     @GetMapping("/{id}")
