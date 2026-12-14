@@ -27,11 +27,9 @@ public class VentaController {
         return service.crear(customerId, req);
     }
 
-    @GetMapping
-    public List<Map<String, Object>> listar(
-            @RequestParam(defaultValue = "PROCESSED") String status,
-            @RequestParam(defaultValue = "50") int limit) {
-        return service.listar(status, limit);
+    @GetMapping("/procesadas")
+    public List<Map<String, Object>> procesadas() {
+        return service.listarProcesadas();
     }
 
     @GetMapping("/{id}")
