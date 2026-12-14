@@ -27,6 +27,15 @@ spring:
 server:
   port: ${SERVER_PORT:8081}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 app:
   kafka:
     topic-ventas-raw: ${KAFKA_TOPIC_VENTAS_RAW:ventas-raw}
