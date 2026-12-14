@@ -65,17 +65,17 @@ el orden y reintenta en el siguiente barrido.
 
 | Variable | Default | Uso |
 |---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/ventas` | Conexión |
-| `DB_USERNAME` | `ventas` | Usuario |
-| `DB_PASSWORD` | **sin default** | Debe coincidir con `POSTGRES_PASSWORD` de `dsy1107-infra` |
-| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092,localhost:9093` | Brokers |
-| `KAFKA_GROUP_ID` | `ms-crud` | Grupo de los dos consumidores |
-| `KAFKA_AUTO_OFFSET_RESET` | `earliest` | Desde dónde leer si no hay offset |
-| `KAFKA_TOPIC_VENTAS_RAW` | `ventas-raw` | Topic de salida |
-| `KAFKA_TOPIC_VENTAS_PROCESADAS` | `ventas-procesadas` | Resultado del procesador 2 |
-| `KAFKA_TOPIC_VENTAS_RECHAZADAS` | `ventas-rechazadas` | Rechazos del validador |
-| `SERVER_PORT` | `8081` | Puerto HTTP |
+| DB_URL | jdbc:postgresql://localhost:5432/ventas | Conexión |
+| DB_USERNAME | entas | Usuario |
+| DB_PASSWORD | **sin default** | Debe coincidir con POSTGRES_PASSWORD de dsy1107-infra |
+| KAFKA_BOOTSTRAP_SERVERS | localhost:9092,localhost:9093 | Brokers |
+| KAFKA_TOPIC_VENTAS_RAW | entas-raw | Topic de salida |
+| KAFKA_TOPIC_VENTAS_PROCESADAS | entas-procesadas | Resultado del procesador 2 |
+| KAFKA_TOPIC_VENTAS_RECHAZADAS | entas-rechazadas | Rechazos del validador |
+| SERVER_PORT | 8081 | Puerto HTTP |
 
+El consumidor usa group-id: ms-crud, uto-offset-reset: earliest, enable-auto-commit: false y
+listener.ack-mode: record: el offset de cada registro se confirma cuando el UPDATE termina.
 ## Ejecución
 
 Requisitos: JDK 21, Docker con `dsy1107-infra` arriba y topics creados.
